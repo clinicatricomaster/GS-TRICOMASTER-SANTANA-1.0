@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tricomaster Pro - Gestão Capilar</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body class="bg-gray-100 min-h-screen font-inter">
+
+    <div id="app">
+        <header class="bg-emerald-profound text-white p-4 shadow-md no-print fixed top-0 left-0 right-0 z-50">
+            <div class="max-w-6xl mx-auto flex justify-between items-center">
+                <div>
+                    <h1 class="text-xl font-semibold">🩺 TricoMaster Pró Tatuapé</h1>
+                    <p class="text-white text-opacity-80 text-sm">Sistema de Gestão Capilar Completo</p>
+                </div>
+            </div>
+        </header>
+
+        <main class="pt-20 bg-gray-100 p-6 min-h-screen">
+            <div class="max-w-6xl mx-auto">
+                <div class="grid grid-cols-1 md:grid-cols-5 gap-6 mb-8 no-print">
+                    <div class="bg-white rounded-lg p-5 shadow-lg flex flex-col items-center justify-center">
+                        <h3 class="text-sm text-gray-500">Total Pacientes</h3>
+                        <p class="text-3xl font-bold text-emerald-profound mt-1" id="totalPacientes">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-5 shadow-lg flex flex-col items-center justify-center">
+                        <h3 class="text-sm text-gray-500">Em Tratamento</h3>
+                        <p class="text-3xl font-bold text-emerald-profound mt-1" id="pacientesComSessao">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-5 shadow-lg flex flex-col items-center justify-center">
+                        <h3 class="text-sm text-gray-500">Sessões Realizadas</h3>
+                        <p class="text-3xl font-bold text-emerald-profound mt-1" id="finalizadas">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-5 shadow-lg flex flex-col items-center justify-center cursor-pointer" onclick="showReavaliacaoModal()">
+                        <h3 class="text-sm text-gray-500">Reavaliação</h3>
+                        <p class="text-3xl font-bold text-gold-500 mt-1" id="reavaliacaoPendentes">0</p>
+                    </div>
+                    <div class="bg-white rounded-lg p-5 shadow-lg flex flex-col items-center justify-center cursor-pointer" onclick="showOverdueSessions()">
+                        <h3 class="text-sm text-gray-500">Atrasadas</h3>
+                        <p class="text-3xl font-bold text-red-500 mt-1" id="atrasadas">0</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg mb-8 no-print">
+                    <div class="flex items-center justify-between px-6 py-4 border-b border-gray-200">
+                        <div class="flex items-center space-x-2">
+                            <button id="prevWeek" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300 transition-colors">←</button>
+                            <h2 class="text-xl font-semibold text-gray-800" id="weekRange"></h2>
+                            <button id="nextWeek" class="bg-gray-200 text-gray-700 w-8 h-8 rounded-full hover:bg-gray-300 transition-colors">→</button>
+                        </div>
+                        <button id="currentWeek" class="bg-gold-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gold-600 transition-colors text-sm">Hoje</button>
+                    </div>
+                    <div class="grid grid-cols-7 text-center font-semibold text-gray-600 border-b border-gray-200">
+                        <span class="py-3">Dom</span>
+                        <span class="py-3">Seg</span>
+                        <span class="py-3">Ter</span>
+                        <span class="py-3">Qua</span>
+                        <span class="py-3">Qui</span>
+                        <span class="py-3">Sex</span>
+                        <span class="py-3">Sáb</span>
+                    </div>
+                    <div id="calendarDays" class="grid grid-cols-7 gap-1 p-4">
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg mb-8 no-print">
+                    <div class="flex border-b border-gray-200">
+                        <button id="pacientesTab" class="px-6 py-3 font-medium bg-emerald-profound text-white rounded-tl-lg transition-colors">📅 Agenda</button>
+                        <button id="relatoriosTab" class="px-6 py-3 font-medium bg-gray-200 text-gray-700 transition-colors">📊 Relatórios</button>
+                        <button id="configTab" class="px-6 py-3 font-medium bg-gray-200 text-gray-700 transition-colors">⚙️ Configurações</button>
+                    </div>
+
+                    <div id="pacientesContent" class="p-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h2 class="text-xl font-bold text-gray-800">Gerenciar Pacientes</h2>
+                            <div class="space-x-2">
+                                <button id="novoPacienteBtn" class="bg-gold-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gold-600 transition-colors">
+                                    + Novo Paciente
+                                </button>
+                                <button id="procurarPacienteBtn" class="bg-emerald-profound text-white font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">
+                                    🔍 Procurar Paciente
+                                </button>
+                            </div>
+                        </div>
+
+                        <div id="procurarPacienteForm" class="hidden bg-gray-50 p-4 rounded-lg mb-4 shadow-inner">
+                            <h3 class="font-bold mb-3 text-lg text-gray-700">Procurar Paciente</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-6 gap-3 mb-3">
+                                <input type="text" id="searchInput" placeholder="Digite o nome do paciente..." class="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500 col-span-2">
+                                <input type="date" id="dateFilterStart" class="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500" title="Data inicial">
+                                <input type="date" id="dateFilterEnd" class="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500" title="Data final">
+                                <select id="statusFilter" class="px-3 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                    <option value="todas">Todas</option>
+                                    <option value="agendada">Agendada</option>
+                                    <option value="finalizada">Finalizada</option>
+                                    <option value="reavaliacao">Reavaliação</option>
+                                </select>
+                                <button id="limparBusca" class="bg-gray-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">Limpar</button>
+                            </div>
+                            <p class="text-sm text-gray-500">Use os filtros para encontrar pacientes com sessões no período e status selecionados.</p>
+                        </div>
+
+                        <div id="novoPacienteForm" class="hidden bg-gray-50 p-6 rounded-lg mb-4 shadow-inner">
+                            <h3 class="font-bold mb-4 text-lg text-gray-700">Cadastrar Novo Paciente</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Nome completo</label>
+                                    <input type="text" id="nomeInput" placeholder="Nome completo" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500" oninput="this.value = capitalizeWords(this.value)">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Médico</label>
+                                    <select id="medicoInput" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                        <option value="">Selecione o médico</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Protocolo</label>
+                                    <select id="protocoloInput" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                        <option value="">Selecione o protocolo</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Tipo</label>
+                                    <select id="tipoInput" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                        <option value="">Selecione o tipo</option>
+                                        <option value="Protocolo Inicial">Protocolo Inicial</option>
+                                        <option value="Manutenção">Manutenção</option>
+                                    </select>
+                                </div>
+                                <div class="col-span-1 md:col-span-2">
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Data de Início</label>
+                                    <input type="date" id="inicioInput" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                </div>
+                            </div>
+                            <div class="mt-6 space-x-3 text-right">
+                                <button id="cancelarPaciente" class="bg-gray-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">Cancelar</button>
+                                <button id="salvarPaciente" class="bg-gold-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gold-600 transition-colors">Salvar</button>
+                            </div>
+                        </div>
+
+                        <div id="listaPacientes" class="space-y-4"></div>
+
+                        <div id="paginationContainer" class="flex justify-center items-center space-x-4 mt-6">
+                            <button id="prevPage" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50">← Anterior</button>
+                            <span id="pageInfo" class="text-sm text-gray-600">Página 1 de 1</span>
+                            <button id="nextPage" class="bg-gray-500 text-white px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors disabled:opacity-50">Próxima →</button>
+                        </div>
+                    </div>
+
+                    <div id="relatoriosContent" class="p-6 hidden">
+                        <h2 class="text-xl font-bold mb-6">📊 Relatórios</h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                            <button onclick="openReportForm('sessoes')" class="bg-emerald-profound text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">📅</span>
+                                <span class="text-lg font-medium">Relatório de Sessões</span>
+                            </button>
+                            <button onclick="openReportForm('medicacoes')" class="bg-gold-500 text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">💊</span>
+                                <span class="text-lg font-medium">Relatório de Medicações</span>
+                            </button>
+                            <button onclick="openReportForm('dashboard')" class="bg-gray-700 text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">📈</span>
+                                <span class="text-lg font-medium">Relatório Dashboard</span>
+                            </button>
+                        </div>
+
+                        <div id="reportForm" class="hidden bg-gray-50 p-6 rounded-lg shadow-inner">
+                            <h3 class="font-bold mb-5 text-lg text-gray-700" id="reportFormTitle">Filtros do Relatório</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Data Inicial:</label>
+                                    <input type="date" id="reportStartDate" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-500 mb-1">Data Final:</label>
+                                    <input type="date" id="reportEndDate" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                </div>
+                            </div>
+                            <div id="sessionFilters" class="hidden">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Paciente:</label>
+                                        <select id="reportPaciente" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Médico:</label>
+                                        <select id="reportMedico" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Profissional:</label>
+                                        <select id="reportProfissional" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-4 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Protocolo:</label>
+                                        <select id="reportProtocolo" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Tipo:</label>
+                                        <select id="reportTipo" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                            <option value="Protocolo Inicial">Protocolo Inicial</option>
+                                            <option value="Manutenção">Manutenção</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Procedimento:</label>
+                                        <select id="reportProcedimento" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Status:</label>
+                                        <select id="reportStatus" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                            <option value="agendada">Agendada</option>
+                                            <option value="finalizada">Finalizada</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Com queda?</label>
+                                        <select id="reportQueda" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                            <option value="sim">Sim</option>
+                                            <option value="nao">Não</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Precisa de medicação?</label>
+                                        <select id="reportMedicamentoNecessario" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                            <option value="sim">Sim</option>
+                                            <option value="nao">Não</option>
+                                        </select>
+                                    </div>
+                                    <div>
+                                        <label class="block text-sm font-medium text-gray-500 mb-1">Reavaliação agendada?</label>
+                                        <select id="reportReavaliacao" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                            <option value="">Todos</option>
+                                            <option value="sim">Sim</option>
+                                            <option value="nao">Não</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-3 mt-4">
+                                <button onclick="generateReport()" class="bg-gold-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gold-600 transition-colors">Gerar Relatório</button>
+                                <button onclick="closeReportForm()" class="bg-gray-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gray-600 transition-colors">Cancelar</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="configContent" class="p-6 hidden">
+                        <h2 class="text-xl font-bold mb-6">⚙️ Configurações</h2>
+
+                        <div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-5 gap-6 mb-8">
+                            <button onclick="openConfigModal('medicos')" class="bg-gold-500 text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">👨‍⚕️</span>
+                                <span class="text-lg font-medium">Médicos</span>
+                            </button>
+                            <button onclick="openConfigModal('profissionais')" class="bg-emerald-profound text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">👩‍💼</span>
+                                <span class="text-lg font-medium">Profissionais</span>
+                            </button>
+                            <button onclick="openConfigModal('procedimentos')" class="bg-gray-700 text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">💉</span>
+                                <span class="text-lg font-medium">Procedimentos</span>
+                            </button>
+                            <button onclick="openConfigModal('protocolos')" class="bg-gold-500 text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">📋</span>
+                                <span class="text-lg font-medium">Protocolos</span>
+                            </button>
+                            <button onclick="openConfigModal('medicacoes')" class="bg-emerald-profound text-white p-6 rounded-lg shadow-lg hover:opacity-90 transition-opacity flex flex-col items-center">
+                                <span class="text-3xl mb-2">💊</span>
+                                <span class="text-lg font-medium">Medicações</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="notification" class="fixed top-6 right-6 px-6 py-3 rounded-lg shadow-lg hidden no-print transition-all duration-300 transform translate-x-full">
+        ✅ Sucesso!
+    </div>
+
+    <div id="configModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 no-print">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-gray-800" id="modalTitle">Configuração</h2>
+                    <button onclick="closeConfigModal()" class="text-gray-400 hover:text-gray-600 text-3xl font-light">×</button>
+                </div>
+                <div class="p-6">
+                    <div class="mb-6 p-6 bg-gray-50 rounded-lg">
+                        <h3 class="font-semibold mb-3 text-gray-700">Adicionar Novo</h3>
+                        <div id="protocolForm" class="hidden space-y-4">
+                            <input type="text" id="protocolName" placeholder="Nome do protocolo" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500" oninput="this.value = capitalizeWords(this.value)">
+                            <input type="number" id="protocolSessions" placeholder="Número de sessões" min="1" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                            <select id="protocolFrequency" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                <option value="">Selecione a frequência</option>
+                                <option value="semanal">Semanal</option>
+                                <option value="quinzenal">Quinzenal</option>
+                                <option value="mensal">Mensal</option>
+                                <option value="mista">Mista</option>
+                            </select>
+                            <div id="mixedFrequencyOptions" class="hidden space-y-2">
+                                <div class="grid grid-cols-3 gap-4">
+                                    <input type="number" id="weeklyCount" placeholder="Semanais" min="0" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                    <input type="number" id="biweeklyCount" placeholder="Quinzenais" min="0" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                    <input type="number" id="monthlyCount" placeholder="Mensais" min="0" class="px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                                </div>
+                            </div>
+                            <button onclick="addProtocol()" class="bg-gold-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gold-600 transition-colors w-full">Adicionar Protocolo</button>
+                            <button onclick="addProtocolAndAnother()" class="mt-2 bg-emerald-profound text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors w-full">Salvar e adicionar outro</button>
+                        </div>
+                        <div id="medicationForm" class="hidden space-y-4">
+                            <input type="text" id="medicationName" placeholder="Nome da medicação" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500" oninput="this.value = capitalizeWords(this.value)">
+                            <input type="text" id="medicationRef" placeholder="Ref." class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                            <input type="text" id="medicationLote" placeholder="Número do lote" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                            <input type="date" id="medicationValidade" class="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500">
+                            <button onclick="addMedication()" class="bg-gold-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gold-600 transition-colors w-full">Adicionar Medicação</button>
+                            <button onclick="addMedicationAndAnother()" class="mt-2 bg-emerald-profound text-white px-4 py-2 rounded-lg hover:bg-emerald-700 transition-colors w-full">Salvar e adicionar outro</button>
+                        </div>
+                        <div id="regularForm" class="flex space-x-3">
+                            <input type="text" id="newItemInput" placeholder="Nome do item" class="flex-1 px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-gold-500" oninput="this.value = capitalizeWords(this.value)">
+                            <button onclick="addConfigItem()" class="bg-gold-500 text-white font-semibold px-6 py-3 rounded-lg hover:bg-gold-600 transition-colors">Adicionar</button>
+                        </div>
+                    </div>
+                    <div id="configItemsList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="sessionModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 no-print">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-2xl max-w-4xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-gray-800" id="sessionModalTitle">Gerenciar Sessões</h2>
+                    <button onclick="closeSessionModal()" class="text-gray-400 hover:text-gray-600 text-3xl font-light">×</button>
+                </div>
+                <div class="p-6">
+                    <div id="patientInfo" class="bg-gray-50 p-4 rounded-lg mb-6 shadow-inner"></div>
+                    <div class="flex flex-wrap gap-3 mb-6">
+                        <button id="addSessionBtn" class="bg-gold-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gold-600 transition-colors">+ Sessão Avulsa</button>
+                        <button id="finishTreatmentBtn" class="bg-red-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-red-600 transition-colors">Finalizar Tratamento</button>
+                        <button id="reopenTreatmentBtn" class="bg-emerald-profound text-white font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity hidden">Reabrir Tratamento</button>
+                        <button onclick="printTreatmentSummary()" class="bg-gray-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">🖨️ Imprimir Resumo</button>
+                    </div>
+                    <div id="sessionsList" class="space-y-6"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reportModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-2xl max-w-6xl w-full max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 no-print flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-gray-800" id="reportModalTitle">📊 Relatório</h2>
+                    <div class="space-x-3">
+                        <button onclick="printReportContent()" class="bg-emerald-profound text-white font-semibold px-4 py-2 rounded-lg hover:opacity-90 transition-opacity">🖨️ Imprimir</button>
+                        <button onclick="exportToExcel()" class="bg-gold-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gold-600 transition-colors">📊 CSV</button>
+                        <button onclick="closeReportModal()" class="text-gray-400 hover:text-gray-600 text-3xl font-light">×</button>
+                    </div>
+                </div>
+                <div class="p-6">
+                    <div id="modalReportContent"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="reavaliacaoModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 no-print">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-2xl max-w-xl w-full max-h-96 overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-gray-800">Pacientes para Reavaliação</h2>
+                    <button onclick="document.getElementById('reavaliacaoModal').classList.add('hidden')" class="text-gray-400 hover:text-gray-600 text-3xl font-light">×</button>
+                </div>
+                <div class="p-6">
+                    <div id="reavaliacaoList" class="space-y-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="passwordModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 no-print">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-lg shadow-2xl max-w-sm w-full">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center">
+                    <h2 class="text-xl font-bold text-gray-800">Reabrir Sessão</h2>
+                    <button onclick="closePasswordModal()" class="text-gray-400 hover:text-gray-600 text-3xl font-light">×</button>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Para reabrir esta sessão, digite a senha de administrador.</p>
+                    <input type="password" id="passwordInput" placeholder="Digite a senha..." class="w-full px-4 py-2 border rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-gold-500">
+                    <div class="flex justify-end space-x-3">
+                        <button id="cancelPasswordBtn" class="bg-gray-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gray-600 transition-colors">Cancelar</button>
+                        <button id="confirmPasswordBtn" class="bg-gold-500 text-white font-semibold px-4 py-2 rounded-lg hover:bg-gold-600 transition-colors">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-firestore.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-auth.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.17.0/xlsx.full.min.js"></script>
+    <script src="script.js"></script>
+
+</body>
+
+</html>
